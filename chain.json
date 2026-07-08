@@ -1,0 +1,67 @@
+{
+  "blocks": [
+    {
+      "height": 0,
+      "timestamp": 1783506202,
+      "transactions": [],
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "nonce": 4002,
+      "hash": "0007d3546b25e21ba6f6575fae6733d9a1178bb818426455e545bdd2a7e9e41d"
+    },
+    {
+      "height": 1,
+      "timestamp": 1783506292,
+      "transactions": [
+        {
+          "sender": "FAUCET",
+          "recipient": "alice",
+          "amount": 100
+        },
+        {
+          "sender": "alice",
+          "recipient": "bob",
+          "amount": 25
+        }
+      ],
+      "prev_hash": "0007d3546b25e21ba6f6575fae6733d9a1178bb818426455e545bdd2a7e9e41d",
+      "nonce": 2527,
+      "hash": "000a7dac2ff47689160729bc66ae3e5f249a6049c7df19a39c5109a8f124945d"
+    },
+    {
+      "height": 2,
+      "timestamp": 1783508071,
+      "transactions": [
+        {
+          "sender": "bob",
+          "recipient": "alice",
+          "amount": 5
+        },
+        {
+          "sender": "alice",
+          "recipient": "bob",
+          "amount": 50
+        }
+      ],
+      "prev_hash": "000a7dac2ff47689160729bc66ae3e5f249a6049c7df19a39c5109a8f124945d",
+      "nonce": 2376,
+      "hash": "0005f7aa2dcf70bcd947c7c662feb991ca531477d28e7c581d8e48c8c838f4c7"
+    },
+    {
+      "height": 3,
+      "timestamp": 1783508630,
+      "transactions": [
+        {
+          "sender": "FAUCET",
+          "recipient": "bob",
+          "amount": 10
+        }
+      ],
+      "prev_hash": "0005f7aa2dcf70bcd947c7c662feb991ca531477d28e7c581d8e48c8c838f4c7",
+      "nonce": 2482,
+      "hash": "000dc6a47b456ea26546e1044468df84ac60789695cdedf0983aacf115033126"
+    }
+  ],
+  "pending": [],
+  "difficulty": 3,
+  "max_block_size": 5
+}
