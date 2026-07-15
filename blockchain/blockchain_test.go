@@ -127,10 +127,10 @@ func TestRebuild_ReproducesLedgerFromBlocks(t *testing.T) {
 	}
 
 	if got := rebuilt.Ledger.Balance("alice"); got != c.Ledger.Balance("alice") {
-		t.Errorf("rebuilt alice balance = %.2f, want %.2f", got, c.Ledger.Balance("alice"))
+		t.Errorf("rebuilt alice balance = %d, want %d", got, c.Ledger.Balance("alice"))
 	}
 	if got := rebuilt.Ledger.Balance("bob"); got != c.Ledger.Balance("bob") {
-		t.Errorf("rebuilt bob balance = %.2f, want %.2f", got, c.Ledger.Balance("bob"))
+		t.Errorf("rebuilt bob balance = %d, want %d", got, c.Ledger.Balance("bob"))
 	}
 }
 

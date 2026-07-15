@@ -21,8 +21,9 @@ Choose an operation:
 `
 
 // RunMenu launches an interactive menu so users can select operations
-// without needing to provide CLI arguments.
-func RunMenu(c *blockchain.Chain, in io.Reader, outWriter io.Writer, out func(format string, a ...interface{})) error {
+// without needing to provide CLI arguments. The save callback is invoked
+// after each action so the chain is persisted immediately.
+func RunMenu(c *blockchain.Chain, in io.Reader, outWriter io.Writer, out func(format string, a ...interface{}), save func() error) error {
 	reader := bufio.NewReader(in)
 
 	for {
@@ -53,6 +54,10 @@ func RunMenu(c *blockchain.Chain, in io.Reader, outWriter io.Writer, out func(fo
 			out("\nResult:\n")
 			if err := Run(c, []string{"addtx", sender, recipient, amount}, out); err != nil {
 				out("Error: %v\n", err)
+			} else if save != nil {
+				if err := save(); err != nil {
+					out("Save failed: %v\n", err)
+				}
 			}
 		case "2":
 			recipient, err := prompt(reader, outWriter, "Recipient: ")
@@ -66,21 +71,37 @@ func RunMenu(c *blockchain.Chain, in io.Reader, outWriter io.Writer, out func(fo
 			out("\nResult:\n")
 			if err := Run(c, []string{"faucet", recipient, amount}, out); err != nil {
 				out("Error: %v\n", err)
+			} else if save != nil {
+				if err := save(); err != nil {
+					out("Save failed: %v\n", err)
+				}
 			}
 		case "3":
 			out("\nResult:\n")
 			if err := Run(c, []string{"mine"}, out); err != nil {
 				out("Error: %v\n", err)
+			} else if save != nil {
+				if err := save(); err != nil {
+					out("Save failed: %v\n", err)
+				}
 			}
 		case "4":
 			out("\nResult:\n")
 			if err := Run(c, []string{"print"}, out); err != nil {
 				out("Error: %v\n", err)
+			} else if save != nil {
+				if err := save(); err != nil {
+					out("Save failed: %v\n", err)
+				}
 			}
 		case "5":
 			out("\nResult:\n")
 			if err := Run(c, []string{"validate"}, out); err != nil {
 				out("Error: %v\n", err)
+			} else if save != nil {
+				if err := save(); err != nil {
+					out("Save failed: %v\n", err)
+				}
 			}
 		case "6":
 			account, err := prompt(reader, outWriter, "Account (leave empty for all): ")
@@ -91,10 +112,18 @@ func RunMenu(c *blockchain.Chain, in io.Reader, outWriter io.Writer, out func(fo
 			if account == "" {
 				if err := Run(c, []string{"balances"}, out); err != nil {
 					out("Error: %v\n", err)
+				} else if save != nil {
+					if err := save(); err != nil {
+						out("Save failed: %v\n", err)
+					}
 				}
 			} else {
 				if err := Run(c, []string{"balances", account}, out); err != nil {
 					out("Error: %v\n", err)
+				} else if save != nil {
+					if err := save(); err != nil {
+						out("Save failed: %v\n", err)
+					}
 				}
 			}
 		case "7":

@@ -65,12 +65,15 @@ func runAddTx(c *blockchain.Chain, args []string, out func(string, ...interface{
 	if len(args) != 3 {
 		return fmt.Errorf("usage: addtx <sender> <recipient> <amount>")
 	}
-	amount, err := strconv.ParseFloat(args[2], 64)
+	amount, err := strconv.ParseInt(args[2], 10, 64)
 	if err != nil {
 		return fmt.Errorf("invalid amount %q: %w", args[2], err)
 	}
 
 	tx := transaction.New(args[0], args[1], amount)
+	if err := tx.Validate(); err != nil {
+		return fmt.Errorf("transaction rejected: %w", err)
+	}
 	if err := c.AddTransaction(tx); err != nil {
 		return fmt.Errorf("transaction rejected: %w", err)
 	}
@@ -83,12 +86,15 @@ func runFaucet(c *blockchain.Chain, args []string, out func(string, ...interface
 	if len(args) != 2 {
 		return fmt.Errorf("usage: faucet <recipient> <amount>")
 	}
-	amount, err := strconv.ParseFloat(args[1], 64)
+	amount, err := strconv.ParseInt(args[1], 10, 64)
 	if err != nil {
 		return fmt.Errorf("invalid amount %q: %w", args[1], err)
 	}
 
 	tx := transaction.New(transaction.FaucetSender, args[0], amount)
+	if err := tx.Validate(); err != nil {
+		return fmt.Errorf("faucet transaction rejected: %w", err)
+	}
 	if err := c.AddTransaction(tx); err != nil {
 		return fmt.Errorf("faucet transaction rejected: %w", err)
 	}
@@ -130,7 +136,7 @@ func runValidate(c *blockchain.Chain, out func(string, ...interface{})) error {
 
 func runBalances(c *blockchain.Chain, args []string, out func(string, ...interface{})) error {
 	if len(args) == 1 {
-		out("%s: %.2f\n", args[0], c.Ledger.Balance(args[0]))
+		out("%s: %d\n", args[0], c.Ledger.Balance(args[0]))
 		return nil
 	}
 
@@ -139,7 +145,7 @@ func runBalances(c *blockchain.Chain, args []string, out func(string, ...interfa
 		return nil
 	}
 	for account, balance := range c.Ledger.Balances {
-		out("%s: %.2f\n", account, balance)
+		out("%s: %d\n", account, balance)
 	}
 	return nil
 }

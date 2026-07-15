@@ -44,7 +44,7 @@ func CalculateHash(b *Block) string {
 func serializeTransactions(txs []transaction.Transaction) string {
 	parts := make([]string, len(txs))
 	for i, tx := range txs {
-		parts[i] = fmt.Sprintf("%s>%s:%.8f", tx.Sender, tx.Recipient, tx.Amount)
+		parts[i] = fmt.Sprintf("%s>%s:%d", tx.Sender, tx.Recipient, tx.Amount)
 	}
 	return strings.Join(parts, ";")
 }

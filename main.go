@@ -32,15 +32,18 @@ func main() {
 	}
 
 	if len(flag.Args()) == 0 {
-		if err := cli.RunMenu(c, os.Stdin, os.Stdout, printer); err != nil {
+		saveChain := func() error {
+			return storage.Save(c, *dataPath)
+		}
+		if err := cli.RunMenu(c, os.Stdin, os.Stdout, printer, saveChain); err != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
-			if saveErr := storage.Save(c, *dataPath); saveErr != nil {
+			if saveErr := saveChain(); saveErr != nil {
 				fmt.Fprintf(os.Stderr, "warning: failed to save chain: %v\n", saveErr)
 			}
 			os.Exit(1)
 		}
 
-		if err := storage.Save(c, *dataPath); err != nil {
+		if err := saveChain(); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: failed to save chain: %v\n", err)
 		}
 		return

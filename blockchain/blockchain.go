@@ -5,7 +5,6 @@ package blockchain
 
 import (
 	"fmt"
-	"time"
 
 	"toyblockchain/block"
 	"toyblockchain/ledger"
@@ -38,7 +37,7 @@ func New(difficulty, maxBlockSize int) *Chain {
 		MaxBlockSize: maxBlockSize,
 	}
 
-	genesis := block.New(0, time.Now().Unix(), nil, block.GenesisPrevHash)
+	genesis := block.New(0, 0, nil, block.GenesisPrevHash)
 	mining.Mine(genesis, difficulty)
 	c.Blocks = []*block.Block{genesis}
 
@@ -100,7 +99,7 @@ func (c *Chain) MineBlock() (*block.Block, mining.Result, error) {
 	batch := c.Pending[:n]
 
 	prev := c.LatestBlock()
-	newBlock := block.New(prev.Height+1, time.Now().Unix(), batch, prev.Hash)
+	newBlock := block.New(prev.Height+1, prev.Timestamp+1, batch, prev.Hash)
 
 	result := mining.Mine(newBlock, c.Difficulty)
 
@@ -141,6 +140,7 @@ type ValidationResult struct {
 // walk and is reported; later blocks are not inspected, matching FR-6's
 // requirement to identify the *first* offending block.
 func (c *Chain) Validate() ValidationResult {
+	ledgerReplayer := ledger.New()
 	for i, b := range c.Blocks {
 		recomputed := block.CalculateHash(b)
 		if recomputed != b.Hash {
@@ -162,6 +162,16 @@ func (c *Chain) Validate() ValidationResult {
 					"hash %s does not meet difficulty target of %d leading zero(s)",
 					b.Hash, c.Difficulty,
 				),
+			}
+		}
+
+		for _, tx := range b.Transactions {
+			if err := ledgerReplayer.ApplyTransaction(tx); err != nil {
+				return ValidationResult{
+					Valid:       false,
+					FailedBlock: b.Height,
+					Reason:      fmt.Sprintf("ledger replay failed at block %d: %v", b.Height, err),
+				}
 			}
 		}
 
@@ -209,6 +219,16 @@ func (c *Chain) Validate() ValidationResult {
 		}
 	}
 
+	for _, tx := range c.Pending {
+		if err := ledgerReplayer.ApplyTransaction(tx); err != nil {
+			return ValidationResult{
+				Valid:       false,
+				FailedBlock: -1,
+				Reason:      fmt.Sprintf("pending transaction is invalid: %v", err),
+			}
+		}
+	}
+
 	return ValidationResult{Valid: true}
 }
 
@@ -232,6 +252,12 @@ func Rebuild(blocks []*block.Block, pending []transaction.Transaction, difficult
 			if err := c.Ledger.ApplyTransaction(tx); err != nil {
 				return nil, fmt.Errorf("replaying block %d: %w", b.Height, err)
 			}
+		}
+	}
+
+	for _, tx := range pending {
+		if err := c.Ledger.ApplyTransaction(tx); err != nil {
+			return nil, fmt.Errorf("replaying pending transaction: %w", err)
 		}
 	}
 

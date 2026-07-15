@@ -13,7 +13,7 @@ func TestApplyTransaction_FaucetMintsFunds(t *testing.T) {
 		t.Fatalf("faucet transaction should succeed, got: %v", err)
 	}
 	if got := l.Balance("alice"); got != 100 {
-		t.Errorf("alice balance = %.2f, want 100.00", got)
+		t.Errorf("alice balance = %d, want 100", got)
 	}
 }
 
@@ -23,10 +23,10 @@ func TestApplyTransaction_NormalTransfer(t *testing.T) {
 	mustApply(t, l, transaction.New("alice", "bob", 40))
 
 	if got := l.Balance("alice"); got != 60 {
-		t.Errorf("alice balance = %.2f, want 60.00", got)
+		t.Errorf("alice balance = %d, want 60", got)
 	}
 	if got := l.Balance("bob"); got != 40 {
-		t.Errorf("bob balance = %.2f, want 40.00", got)
+		t.Errorf("bob balance = %d, want 40", got)
 	}
 }
 
@@ -42,10 +42,10 @@ func TestApplyTransaction_OverspendRejected(t *testing.T) {
 		t.Fatal("expected overspend to be rejected, got nil error")
 	}
 	if got := l.Balance("alice"); got != 100 {
-		t.Errorf("alice balance after rejected tx = %.2f, want unchanged 100.00", got)
+		t.Errorf("alice balance after rejected tx = %d, want unchanged 100", got)
 	}
 	if got := l.Balance("bob"); got != 0 {
-		t.Errorf("bob balance after rejected tx = %.2f, want unchanged 0.00", got)
+		t.Errorf("bob balance after rejected tx = %d, want unchanged 0", got)
 	}
 }
 
@@ -66,10 +66,10 @@ func TestClone_IsIndependent(t *testing.T) {
 	mustApply(t, clone, transaction.New("alice", "bob", 50))
 
 	if got := l.Balance("bob"); got != 0 {
-		t.Errorf("mutating clone affected original: bob balance = %.2f, want 0.00", got)
+		t.Errorf("mutating clone affected original: bob balance = %d, want 0", got)
 	}
 	if got := clone.Balance("bob"); got != 50 {
-		t.Errorf("clone bob balance = %.2f, want 50.00", got)
+		t.Errorf("clone bob balance = %d, want 50", got)
 	}
 }
 

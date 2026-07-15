@@ -10,11 +10,11 @@ func TestValidate_Valid(t *testing.T) {
 }
 
 func TestValidate_NonPositiveAmount(t *testing.T) {
-	cases := []float64{0, -1, -100}
+	cases := []int64{0, -1, -100}
 	for _, amount := range cases {
 		tx := New("alice", "bob", amount)
 		if err := tx.Validate(); err == nil {
-			t.Errorf("amount %.2f: expected validation error, got nil", amount)
+			t.Errorf("amount %d: expected validation error, got nil", amount)
 		}
 	}
 }

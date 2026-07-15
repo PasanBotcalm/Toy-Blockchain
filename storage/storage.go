@@ -10,6 +10,7 @@ package storage
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 
 	"toyblockchain/block"
@@ -39,7 +40,14 @@ func Save(c *blockchain.Chain, path string) error {
 		return err
 	}
 
-	return os.WriteFile(path, bytes, 0644)
+	tempPath := path + ".tmp"
+	if err := os.WriteFile(tempPath, bytes, 0o644); err != nil {
+		return err
+	}
+	if err := os.Rename(tempPath, path); err != nil {
+		return fmt.Errorf("replace %s: %w", path, err)
+	}
+	return nil
 }
 
 // Load reads a chain previously written by Save and reconstructs it,
@@ -57,5 +65,12 @@ func Load(path string) (*blockchain.Chain, error) {
 		return nil, err
 	}
 
-	return blockchain.Rebuild(data.Blocks, data.Pending, data.Difficulty, data.MaxBlockSize)
+	rebuilt, err := blockchain.Rebuild(data.Blocks, data.Pending, data.Difficulty, data.MaxBlockSize)
+	if err != nil {
+		return nil, err
+	}
+	if !rebuilt.Validate().Valid {
+		return nil, fmt.Errorf("persisted chain failed validation")
+	}
+	return rebuilt, nil
 }

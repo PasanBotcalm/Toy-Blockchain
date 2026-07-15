@@ -11,17 +11,17 @@ import (
 
 // Ledger holds the current balance of every known account.
 type Ledger struct {
-	Balances map[string]float64
+	Balances map[string]int64
 }
 
 // New returns an empty ledger with no accounts.
 func New() *Ledger {
-	return &Ledger{Balances: make(map[string]float64)}
+	return &Ledger{Balances: make(map[string]int64)}
 }
 
 // Balance returns the current balance of an account. Unknown accounts have
 // a balance of zero.
-func (l *Ledger) Balance(account string) float64 {
+func (l *Ledger) Balance(account string) int64 {
 	return l.Balances[account]
 }
 
@@ -41,7 +41,7 @@ func (l *Ledger) ApplyTransaction(tx transaction.Transaction) error {
 		balance := l.Balances[tx.Sender]
 		if balance < tx.Amount {
 			return fmt.Errorf(
-				"insufficient funds: %s has %.2f, tried to send %.2f",
+				"insufficient funds: %s has %d, tried to send %d",
 				tx.Sender, balance, tx.Amount,
 			)
 		}

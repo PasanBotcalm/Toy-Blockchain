@@ -57,6 +57,6 @@ func TestNew_DoesNotAliasCallerSlice(t *testing.T) {
 	txs[0].Amount = 999 // mutate the caller's slice after construction
 
 	if b.Transactions[0].Amount != 10 {
-		t.Fatalf("block transactions were aliased to caller's slice: got %.2f, want 10.00", b.Transactions[0].Amount)
+		t.Fatalf("block transactions were aliased to caller's slice: got %d, want 10", b.Transactions[0].Amount)
 	}
 }
